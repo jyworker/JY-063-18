@@ -159,19 +159,45 @@ int count = 0;
             Computer.xx = 0;
             Computer.yy = 0;
             System.out.println("开始调用人机吃子预判");
+
+            int[][] oldChessMap = new int[4][4];
+            for (int i = 0; i < 4; i++) {
+                for (int j = 0; j < 4; j++) {
+                    oldChessMap[i][j] = chessMap[i][j];
+                }
+            }
+
             click = Computer.computerPlayer(chessMap);
-                    //click = Computer.compterRandom(chessMap,0,0);      //黑棋用人机操控
-                    //chess.selectChess(chessMap, click[0], click[1]);     //更改棋子选中状态
-                    //chess.reBeforeClick();        //更新上一次点击的位置
-//            System.out.println("开始更新本次点击的位置");
-            chess.reNowClick(click[0], click[1], chessMap);       //更新本次点击的位置
-                    //chess.chessMove(chessMap);    //判断棋子是否需要移动
-//            System.out.println("开始调用吃子判断");
-            chess.eatChess(chessMap);       //判断吃子
-//            System.out.println("开始更改下棋方");
-                chess.downChesser = false;
-//            System.out.println("开始重绘");
-            repaint();      //棋子移动后，重新绘制
+
+            int fromRow = -1, fromCol = -1, toRow = -1, toCol = -1;
+            for (int i = 0; i < 4; i++) {
+                for (int j = 0; j < 4; j++) {
+                    if (oldChessMap[i][j] == 1 && chessMap[i][j] == 5) {
+                        fromRow = i;
+                        fromCol = j;
+                    }
+                    if (oldChessMap[i][j] == 5 && chessMap[i][j] == 1) {
+                        toRow = i;
+                        toCol = j;
+                    }
+                }
+            }
+
+            chess.step++;
+            Sound.chessDown();
+
+            if (fromRow != -1 && toRow != -1) {
+                BackChess.lastChess[0] = toRow;
+                BackChess.lastChess[1] = toCol;
+                BackChess.lastChess[2] = fromRow;
+                BackChess.lastChess[3] = fromCol;
+                BackChess.backFlag = true;
+            }
+
+            chess.reNowClick(click[0], click[1], chessMap);
+            chess.eatChess(chessMap);
+            chess.downChesser = false;
+            repaint();
         }
     }
 
